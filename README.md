@@ -1,16 +1,65 @@
-# React + Vite
+# Study Summarizer — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Web interface for The Study Summarizer, an application that helps
+students generate summaries from their study documents.
 
-Currently, two official plugins are available:
+Built with React and Vite.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The backend API lives in a separate repository:
+[study-summarizer-backend](https://github.com/cirdei-alin/study-summarizer-backend).
 
-## React Compiler
+## Current functionality
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Lists all documents with their file type and status
+- Adds a document (title and file type: PDF, DOCX or TXT)
+- Edits a document's title
+- Deletes a document, after a confirmation
+- Shows loading and error messages
 
-## Expanding the ESLint configuration
+## Structure
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```
+src/
+  main.jsx                   # starts React and renders App
+  App.jsx                    # main page: loads the documents and shows the list
+  api.js                     # all requests to the backend
+  components/
+    DocumentForm.jsx         # form for adding a document
+    DocumentItem.jsx         # one document in the list, with edit and delete
+  App.css, index.css         # styles
+```
+
+## Requirements
+
+- Node.js 24 (LTS) and npm
+- The backend running locally at http://127.0.0.1:8000
+  (see the backend README)
+
+## Local setup
+
+```bash
+git clone https://github.com/cirdei-alin/study-summarizer-frontend.git
+cd study-summarizer-frontend
+npm install
+```
+
+## Run the application
+
+Start the backend first, then:
+
+```bash
+npm run dev
+```
+
+The app runs at http://localhost:5173.
+
+The backend address is set in `src/api.js` (`API_URL`).
+
+## Checks
+
+```bash
+npm run lint    # checks the code with ESLint
+npm run build   # builds the app for production into dist/
+```
+
+GitHub Actions runs both checks on every push and pull request to `main`.
