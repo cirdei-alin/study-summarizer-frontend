@@ -29,8 +29,7 @@ function App() {
       <h1>The Study Summarizer</h1>
       <h2>Documentele mele</h2>
 
-      <DocumentForm onCreated={() => setReloadKey((key) => key + 1)} />
-
+      <DocumentForm onCreated={reload} />
       {loading && <p>Se încarcă...</p>}
 
       {error && (
