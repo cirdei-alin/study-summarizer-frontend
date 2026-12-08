@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { deleteDocument, updateDocument } from '../api'
+import { deleteDocument, getDownloadUrl, updateDocument } from '../api'
 
 function DocumentItem({ doc, onChanged }) {
   const [editing, setEditing] = useState(false)
@@ -74,6 +74,11 @@ function DocumentItem({ doc, onChanged }) {
           <span className="document-title">{doc.title}</span>
           <span className="badge">{doc.fileType}</span>
           <span className={`badge status-${doc.status}`}>{doc.status}</span>
+          {doc.originalFilename && (
+            <a className="button-link" href={getDownloadUrl(doc.id)}>
+              Descarcă
+            </a>
+          )}
           <button type="button" onClick={startEditing} disabled={busy}>
             Editează
           </button>

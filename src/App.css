@@ -138,3 +138,13 @@ h2 {
   margin: 4px 0 0;
   font-size: 13px;
 }
+
+.document .button-link {
+  padding: 4px 10px;
+  font-size: 13px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: white;
+  color: inherit;
+  text-decoration: none;
+}

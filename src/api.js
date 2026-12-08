@@ -3,7 +3,16 @@ const API_URL = 'http://127.0.0.1:8000'
 async function request(path, options) {
   const response = await fetch(`${API_URL}${path}`, options)
   if (!response.ok) {
-    throw new Error(`Serverul a răspuns cu ${response.status}`)
+    let message = `Serverul a răspuns cu ${response.status}`
+    try {
+      const data = await response.json()
+      if (typeof data.detail === 'string') {
+        message = data.detail
+      }
+    } catch {
+      // Răspunsul nu e JSON, păstrăm mesajul general.
+    }
+    throw new Error(message)
   }
   return response.json()
 }
@@ -12,11 +21,14 @@ export function getDocuments() {
   return request('/api/documents')
 }
 
-export function createDocument(title, fileType) {
-  return request('/api/documents', {
+export function uploadDocument(title, file) {
+  const formData = new FormData()
+  formData.append('title', title)
+  formData.append('file', file)
+
+  return request('/api/documents/upload', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title, fileType }),
+    body: formData,
   })
 }
 
@@ -30,4 +42,8 @@ export function updateDocument(id, changes) {
 
 export function deleteDocument(id) {
   return request(`/api/documents/${id}`, { method: 'DELETE' })
+}
+
+export function getDownloadUrl(id) {
+  return `${API_URL}/api/documents/${id}/file`
 }

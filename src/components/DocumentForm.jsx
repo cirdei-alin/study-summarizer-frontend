@@ -1,11 +1,21 @@
 import { useState } from 'react'
-import { createDocument } from '../api'
+import { uploadDocument } from '../api'
 
 function DocumentForm({ onCreated }) {
   const [title, setTitle] = useState('')
-  const [fileType, setFileType] = useState('pdf')
+  const [file, setFile] = useState(null)
+  const [fileInputKey, setFileInputKey] = useState(0)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
+
+  function handleFileChange(event) {
+    const selectedFile = event.target.files[0] ?? null
+    setFile(selectedFile)
+
+    if (selectedFile && title === '') {
+      setTitle(selectedFile.name.replace(/\.[^.]+$/, ''))
+    }
+  }
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -13,8 +23,10 @@ function DocumentForm({ onCreated }) {
     setError(null)
 
     try {
-      await createDocument(title, fileType)
+      await uploadDocument(title, file)
       setTitle('')
+      setFile(null)
+      setFileInputKey((key) => key + 1)
       onCreated()
     } catch (err) {
       setError(err.message)
@@ -26,6 +38,13 @@ function DocumentForm({ onCreated }) {
   return (
     <form className="document-form" onSubmit={handleSubmit}>
       <input
+        key={fileInputKey}
+        type="file"
+        accept=".pdf,.docx,.txt"
+        onChange={handleFileChange}
+        required
+      />
+      <input
         type="text"
         placeholder="Titlul documentului"
         value={title}
@@ -33,19 +52,11 @@ function DocumentForm({ onCreated }) {
         required
         maxLength={255}
       />
-      <select
-        value={fileType}
-        onChange={(event) => setFileType(event.target.value)}
-      >
-        <option value="pdf">PDF</option>
-        <option value="docx">DOCX</option>
-        <option value="txt">TXT</option>
-      </select>
       <button type="submit" disabled={saving}>
-        {saving ? 'Se adaugă...' : 'Adaugă'}
+        {saving ? 'Se încarcă...' : 'Încarcă'}
       </button>
       {error && (
-        <p className="error">Nu am putut adăuga documentul: {error}</p>
+        <p className="error">Nu am putut încărca documentul: {error}</p>
       )}
     </form>
   )
