@@ -10,11 +10,12 @@ The backend API lives in a separate repository:
 
 ## Current functionality
 
+- Uploads a PDF, DOCX or TXT file; the title is filled in from the file name
 - Lists all documents with their file type and status
-- Adds a document (title and file type: PDF, DOCX or TXT)
+- Downloads the original file
 - Edits a document's title
-- Deletes a document, after a confirmation
-- Shows loading and error messages
+- Deletes a document and its file, after a confirmation
+- Shows loading messages and the errors returned by the backend
 
 ## Structure
 
@@ -24,8 +25,8 @@ src/
   App.jsx                    # main page: loads the documents and shows the list
   api.js                     # all requests to the backend
   components/
-    DocumentForm.jsx         # form for adding a document
-    DocumentItem.jsx         # one document in the list, with edit and delete
+    DocumentForm.jsx         # form for uploading a document
+    DocumentItem.jsx         # one document in the list: download, edit, delete
   App.css, index.css         # styles
 ```
 
