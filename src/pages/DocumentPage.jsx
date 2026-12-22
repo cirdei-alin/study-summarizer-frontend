@@ -1,0 +1,56 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { getDocument, getDownloadUrl } from '../api'
+import SummaryPanel from '../components/SummaryPanel'
+
+function DocumentPage() {
+  const { id } = useParams()
+  const [doc, setDoc] = useState(null)
+  const [error, setError] = useState(null)
+  const [reloadKey, setReloadKey] = useState(0)
+
+  useEffect(() => {
+    getDocument(id)
+      .then((data) => {
+        setDoc(data)
+        setError(null)
+      })
+      .catch((err) => setError(err.message))
+  }, [id, reloadKey])
+
+  function reload() {
+    setReloadKey((key) => key + 1)
+  }
+
+  return (
+    <main className="container">
+      <Link to="/">← Înapoi la documente</Link>
+
+      {error && <p className="error">Nu am putut încărca documentul: {error}</p>}
+      {!doc && !error && <p>Se încarcă...</p>}
+
+      {doc && (
+        <>
+          <h1>{doc.title}</h1>
+          <div className="document-meta">
+            <span className="badge">{doc.fileType}</span>
+            <span className={`badge status-${doc.status}`}>{doc.status}</span>
+            {doc.originalFilename && (
+              <a className="button-link" href={getDownloadUrl(doc.id)}>
+                Descarcă
+              </a>
+            )}
+          </div>
+
+          {doc.originalFilename ? (
+            <SummaryPanel doc={doc} onChanged={reload} />
+          ) : (
+            <p>Acest document nu are fișier, deci nu poate fi rezumat.</p>
+          )}
+        </>
+      )}
+    </main>
+  )
+}
+
+export default DocumentPage

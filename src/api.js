@@ -1,4 +1,4 @@
-const API_URL = 'http://127.0.0.1:8000'
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000'
 
 async function request(path, options) {
   const response = await fetch(`${API_URL}${path}`, options)
@@ -19,6 +19,10 @@ async function request(path, options) {
 
 export function getDocuments() {
   return request('/api/documents')
+}
+
+export function getDocument(id) {
+  return request(`/api/documents/${id}`)
 }
 
 export function uploadDocument(title, file) {
