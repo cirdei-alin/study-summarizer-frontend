@@ -198,7 +198,9 @@ h2 {
 .summary-panel button {
   padding: 4px 10px;
   font-size: 13px;
+  border: 1px solid #ccc;
   border-radius: 6px;
+  background: white;
   cursor: pointer;
 }
 

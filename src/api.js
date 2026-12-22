@@ -1,13 +1,33 @@
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000'
 
+const ERROR_MESSAGES = {
+  'Document not found': 'Documentul nu a fost găsit.',
+  'This document has no file': 'Acest document nu are fișier.',
+  'File not found on the server': 'Fișierul nu mai există pe server.',
+  'Only PDF, DOCX and TXT files are allowed': 'Sunt acceptate doar fișiere PDF, DOCX și TXT.',
+  'The file is empty': 'Fișierul este gol.',
+  'The file is larger than 10 MB': 'Fișierul este mai mare de 10 MB.',
+  'Unknown summary type': 'Tipul de rezumat nu este cunoscut.',
+  'No text could be extracted from this document':
+    'Nu am găsit text în acest document (poate e un PDF scanat).',
+  'The AI service is not available right now':
+    'Serviciul AI nu este disponibil acum. Încearcă din nou mai târziu.',
+}
+
 async function request(path, options) {
-  const response = await fetch(`${API_URL}${path}`, options)
+  let response
+  try {
+    response = await fetch(`${API_URL}${path}`, options)
+  } catch {
+    throw new Error('Nu mă pot conecta la server. Verifică dacă backend-ul este pornit.')
+  }
+
   if (!response.ok) {
-    let message = `Serverul a răspuns cu ${response.status}`
+    let message = `Serverul a răspuns cu eroarea ${response.status}.`
     try {
       const data = await response.json()
       if (typeof data.detail === 'string') {
-        message = data.detail
+        message = ERROR_MESSAGES[data.detail] ?? data.detail
       }
     } catch {
       // Răspunsul nu e JSON, păstrăm mesajul general.

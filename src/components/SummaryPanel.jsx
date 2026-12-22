@@ -7,6 +7,7 @@ function SummaryPanel({ doc, onChanged }) {
   const [summaryType, setSummaryType] = useState('concise')
   const [summarizing, setSummarizing] = useState(false)
   const [error, setError] = useState(null)
+  const [copied, setCopied] = useState(false)
 
   const currentSummary = doc.summaries.find(
     (summary) => summary.summaryType === summaryType,
@@ -27,6 +28,16 @@ function SummaryPanel({ doc, onChanged }) {
       setError(err.message)
     } finally {
       setSummarizing(false)
+    }
+  }
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(currentSummary.content)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setError('Nu am putut copia rezumatul.')
     }
   }
 
@@ -59,6 +70,11 @@ function SummaryPanel({ doc, onChanged }) {
               ? 'Regenerează'
               : 'Rezumă'}
         </button>
+        {currentSummary && (
+          <button type="button" onClick={handleCopy} disabled={summarizing}>
+            {copied ? 'Copiat ✓' : 'Copiază'}
+          </button>
+        )}
       </div>
 
       {error && <p className="error">{error}</p>}
