@@ -15,18 +15,28 @@ The backend API lives in a separate repository:
 - Downloads the original file
 - Edits a document's title
 - Deletes a document and its file, after a confirmation
+- Opens a page for each document, with its summaries:
+  - 6 summary types: concise, detailed, exam questions, flashcards,
+    explained simply and glossary
+  - generates or regenerates the chosen type; saved types are marked with ✓
+  - shows the summary formatted from Markdown, with its date
 - Shows loading messages and the errors returned by the backend
 
 ## Structure
 
 ```
 src/
-  main.jsx                   # starts React and renders App
-  App.jsx                    # main page: loads the documents and shows the list
+  main.jsx                   # starts React with the router and renders App
+  App.jsx                    # the pages of the app (routes)
   api.js                     # all requests to the backend
+  summaryTypes.js            # the summary types and their labels
+  pages/
+    DocumentsPage.jsx        # / : upload form and the list of documents
+    DocumentPage.jsx         # /documents/:id : one document and its summaries
   components/
     DocumentForm.jsx         # form for uploading a document
-    DocumentItem.jsx         # one document in the list: download, edit, delete
+    DocumentItem.jsx         # one document in the list: open, download, edit, delete
+    SummaryPanel.jsx         # choose a summary type, generate it and show it
   App.css, index.css         # styles
 ```
 
@@ -54,7 +64,13 @@ npm run dev
 
 The app runs at http://localhost:5173.
 
-The backend address is set in `src/api.js` (`API_URL`).
+The app uses the backend at http://127.0.0.1:8000. To use another
+address, create a `.env.local` file (ignored by Git) based on
+`.env.example`:
+
+```
+VITE_API_URL=http://127.0.0.1:8000
+```
 
 ## Checks
 
