@@ -1,11 +1,21 @@
 import { useState } from 'react'
-import { deleteDocument, getDownloadUrl, updateDocument } from '../api'
+import ReactMarkdown from 'react-markdown'
+import {
+  deleteDocument,
+  getDownloadUrl,
+  summarizeDocument,
+  updateDocument,
+} from '../api'
+import { SUMMARY_TYPES, getSummaryTypeLabel } from '../summaryTypes'
 
 function DocumentItem({ doc, onChanged }) {
   const [editing, setEditing] = useState(false)
   const [title, setTitle] = useState(doc.title)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+  const [summaryType, setSummaryType] = useState('concise')
+  const [summarizing, setSummarizing] = useState(false)
+  const [showSummary, setShowSummary] = useState(false)
 
   function startEditing() {
     setTitle(doc.title)
@@ -51,6 +61,23 @@ function DocumentItem({ doc, onChanged }) {
     }
   }
 
+  async function handleSummarize() {
+    setBusy(true)
+    setSummarizing(true)
+    setError(null)
+
+    try {
+      await summarizeDocument(doc.id, summaryType)
+      setShowSummary(true)
+      onChanged()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+      setSummarizing(false)
+    }
+  }
+
   return (
     <li className="document">
       {editing ? (
@@ -92,7 +119,42 @@ function DocumentItem({ doc, onChanged }) {
           </button>
         </>
       )}
+      {doc.originalFilename && !editing && (
+        <div className="summary-actions">
+          <select
+            value={summaryType}
+            onChange={(event) => setSummaryType(event.target.value)}
+            disabled={busy}
+          >
+            {SUMMARY_TYPES.map((type) => (
+              <option key={type.value} value={type.value}>
+                {type.label}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="primary"
+            onClick={handleSummarize}
+            disabled={busy}
+          >
+            {summarizing ? 'Se generează...' : 'Rezumă'}
+          </button>
+          {doc.summary && (
+            <button type="button" onClick={() => setShowSummary(!showSummary)}>
+              {showSummary ? 'Ascunde rezumatul' : 'Vezi rezumatul'}
+            </button>
+          )}
+        </div>
+      )}
 
+      {doc.summary && showSummary && (
+        <div className="summary">
+          <p className="summary-type">{getSummaryTypeLabel(doc.summaryType)}</p>
+          <ReactMarkdown>{doc.summary}</ReactMarkdown>
+        </div>
+      )}
+      
       {error && <p className="error">{error}</p>}
     </li>
   )

@@ -47,3 +47,11 @@ export function deleteDocument(id) {
 export function getDownloadUrl(id) {
   return `${API_URL}/api/documents/${id}/file`
 }
+
+export function summarizeDocument(id, summaryType) {
+  return request(`/api/documents/${id}/summarize`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ summaryType }),
+  })
+}
