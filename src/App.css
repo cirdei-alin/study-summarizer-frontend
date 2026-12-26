@@ -222,3 +222,18 @@ h2 {
 .summary-empty {
   color: #666;
 }
+
+.markdown {
+  overflow-x: auto;
+}
+
+.markdown table {
+  border-collapse: collapse;
+}
+
+.markdown th,
+.markdown td {
+  padding: 6px 12px;
+  border: 1px solid #ccc;
+  text-align: left;
+}

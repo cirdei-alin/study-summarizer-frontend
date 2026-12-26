@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import ReactMarkdown from 'react-markdown'
 import { summarizeDocument } from '../api'
 import { SUMMARY_TYPES, getSummaryTypeLabel } from '../summaryTypes'
+import Markdown from './Markdown'
 
 function SummaryPanel({ doc, onChanged }) {
   const [summaryType, setSummaryType] = useState('concise')
@@ -85,7 +85,7 @@ function SummaryPanel({ doc, onChanged }) {
             {getSummaryTypeLabel(currentSummary.summaryType)} ·{' '}
             {new Date(currentSummary.createdAt).toLocaleString('ro-RO')}
           </p>
-          <ReactMarkdown>{currentSummary.content}</ReactMarkdown>
+          <Markdown>{currentSummary.content}</Markdown>
         </div>
       ) : (
         <p className="summary-empty">
