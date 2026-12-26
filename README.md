@@ -19,8 +19,10 @@ The backend API lives in a separate repository:
   - 6 summary types: concise, detailed, exam questions, flashcards,
     explained simply and glossary
   - generates or regenerates the chosen type; saved types are marked with ✓
-  - shows the summary formatted from Markdown, with its date
-- Shows loading messages and the errors returned by the backend
+  - shows the summary formatted from Markdown, with tables, formulas
+    (LaTeX, drawn with KaTeX) and its date
+  - copies the summary to the clipboard
+- Shows loading messages, errors in Romanian and a page for wrong addresses
 
 ## Structure
 
@@ -33,10 +35,13 @@ src/
   pages/
     DocumentsPage.jsx        # / : upload form and the list of documents
     DocumentPage.jsx         # /documents/:id : one document and its summaries
+    NotFoundPage.jsx         # any other address
   components/
     DocumentForm.jsx         # form for uploading a document
     DocumentItem.jsx         # one document in the list: open, download, edit, delete
     SummaryPanel.jsx         # choose a summary type, generate it and show it
+    Markdown.jsx             # shows Markdown text with tables and formulas
+    StatusBadge.jsx          # the document status, in Romanian
   App.css, index.css         # styles
 ```
 
