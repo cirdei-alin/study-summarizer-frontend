@@ -7,6 +7,8 @@ const ERROR_MESSAGES = {
   'Only PDF, DOCX and TXT files are allowed': 'Sunt acceptate doar fișiere PDF, DOCX și TXT.',
   'The file is empty': 'Fișierul este gol.',
   'The file is larger than 10 MB': 'Fișierul este mai mare de 10 MB.',
+  'The file could not be read':
+    'Fișierul nu poate fi citit. Poate este stricat sau are parolă.',
   'Unknown summary type': 'Tipul de rezumat nu este cunoscut.',
   'No text could be extracted from this document':
     'Nu am găsit text în acest document (poate e un PDF scanat).',
@@ -19,7 +21,7 @@ async function request(path, options) {
   try {
     response = await fetch(`${API_URL}${path}`, options)
   } catch {
-    throw new Error('Nu mă pot conecta la server. Verifică dacă backend-ul este pornit.')
+    throw new Error('Serverul nu a răspuns corect. Verifică dacă backend-ul este pornit.')
   }
 
   if (!response.ok) {
@@ -28,6 +30,8 @@ async function request(path, options) {
       const data = await response.json()
       if (typeof data.detail === 'string') {
         message = ERROR_MESSAGES[data.detail] ?? data.detail
+      } else if (response.status === 422) {
+        message = 'Datele trimise nu sunt valide.'
       }
     } catch {
       // Răspunsul nu e JSON, păstrăm mesajul general.

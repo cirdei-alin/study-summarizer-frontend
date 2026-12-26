@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { deleteDocument, getDownloadUrl, updateDocument } from '../api'
+import StatusBadge from './StatusBadge'
 
 function DocumentItem({ doc, onChanged }) {
   const [editing, setEditing] = useState(false)
@@ -76,7 +77,7 @@ function DocumentItem({ doc, onChanged }) {
             {doc.title}
           </Link>
           <span className="badge">{doc.fileType}</span>
-          <span className={`badge status-${doc.status}`}>{doc.status}</span>
+          <StatusBadge status={doc.status} />
           {doc.originalFilename && (
             <a className="button-link" href={getDownloadUrl(doc.id)}>
               Descarcă

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getDocument, getDownloadUrl } from '../api'
+import StatusBadge from '../components/StatusBadge'
 import SummaryPanel from '../components/SummaryPanel'
 
 function DocumentPage() {
@@ -34,7 +35,7 @@ function DocumentPage() {
           <h1>{doc.title}</h1>
           <div className="document-meta">
             <span className="badge">{doc.fileType}</span>
-            <span className={`badge status-${doc.status}`}>{doc.status}</span>
+            <StatusBadge status={doc.status} />
             {doc.originalFilename && (
               <a className="button-link" href={getDownloadUrl(doc.id)}>
                 Descarcă

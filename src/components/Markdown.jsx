@@ -8,11 +8,20 @@ import 'katex/dist/katex.min.css'
 const remarkPlugins = [remarkGfm, [remarkMath, { singleDollarTextMath: false }]]
 const rehypePlugins = [[rehypeKatex, { strict: false }]]
 
+// O formulă singură pe rând se afișează mare și centrată,
+// dar pentru asta $$ trebuie să stea pe rânduri separate.
+function putFormulasOnOwnLines(text) {
+  return text.replace(
+    /^([ \t]*)\$\$([^$\n]+)\$\$[ \t]*$/gm,
+    (_, indent, formula) => `${indent}$$\n${indent}${formula}\n${indent}$$`,
+  )
+}
+
 function Markdown({ children }) {
   return (
     <div className="markdown">
       <ReactMarkdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins}>
-        {children}
+        {putFormulasOnOwnLines(children)}
       </ReactMarkdown>
     </div>
   )
