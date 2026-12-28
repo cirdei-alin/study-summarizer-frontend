@@ -4,14 +4,15 @@ const ERROR_MESSAGES = {
   'Document not found': 'Documentul nu a fost găsit.',
   'This document has no file': 'Acest document nu are fișier.',
   'File not found on the server': 'Fișierul nu mai există pe server.',
-  'Only PDF, DOCX and TXT files are allowed': 'Sunt acceptate doar fișiere PDF, DOCX și TXT.',
+  'Only PDF, DOCX, TXT files and photos are allowed':
+    'Sunt acceptate doar fișiere PDF, DOCX, TXT și poze.',
   'The file is empty': 'Fișierul este gol.',
   'The file is larger than 10 MB': 'Fișierul este mai mare de 10 MB.',
   'The file could not be read':
     'Fișierul nu poate fi citit. Poate este stricat sau are parolă.',
   'Unknown summary type': 'Tipul de rezumat nu este cunoscut.',
   'No text could be extracted from this document':
-    'Nu am găsit text în acest document (poate e un PDF scanat).',
+    'Nu am găsit text în acest fișier. PDF-urile scanate nu pot fi citite încă.',
   'The AI service is not available right now':
     'Serviciul AI nu este disponibil acum. Încearcă din nou mai târziu.',
 }
