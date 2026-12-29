@@ -222,6 +222,13 @@ h2 {
   margin-bottom: 12px;
 }
 
+.summary-warning {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #fff3cd;
+  color: #7a4b00;
+}
+
 .summary-empty {
   color: #666;
 }

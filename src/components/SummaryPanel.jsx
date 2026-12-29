@@ -4,7 +4,9 @@ import { SUMMARY_TYPES, getSummaryTypeLabel } from '../summaryTypes'
 import Markdown from './Markdown'
 
 function SummaryPanel({ doc, onChanged }) {
-  const [summaryType, setSummaryType] = useState('concise')
+  const [summaryType, setSummaryType] = useState(
+    doc.summaries[0]?.summaryType ?? 'concise',
+  )
   const [summarizing, setSummarizing] = useState(false)
   const [error, setError] = useState(null)
   const [copied, setCopied] = useState(false)
@@ -13,8 +15,14 @@ function SummaryPanel({ doc, onChanged }) {
     (summary) => summary.summaryType === summaryType,
   )
 
-  function hasSummary(type) {
-    return doc.summaries.some((summary) => summary.summaryType === type)
+  const outdatedSummaries = doc.summaries.filter((summary) => summary.isOutdated)
+
+  function getOptionLabel(type) {
+    const summary = doc.summaries.find((item) => item.summaryType === type.value)
+    if (!summary) {
+      return type.label
+    }
+    return summary.isOutdated ? `${type.label} (de refăcut)` : `${type.label} ✓`
   }
 
   async function handleSummarize() {
@@ -45,6 +53,16 @@ function SummaryPanel({ doc, onChanged }) {
     <section className="summary-panel">
       <h2>Rezumate</h2>
 
+      {outdatedSummaries.length > 0 && (
+        <p className="summary-warning">
+          Ai corectat textul, dar aceste rezumate sunt făcute din textul vechi:{' '}
+          {outdatedSummaries
+            .map((summary) => getSummaryTypeLabel(summary.summaryType))
+            .join(', ')}
+          . Alege-le din listă și apasă „Regenerează”.
+        </p>
+      )}
+
       <div className="summary-actions">
         <select
           value={summaryType}
@@ -53,8 +71,7 @@ function SummaryPanel({ doc, onChanged }) {
         >
           {SUMMARY_TYPES.map((type) => (
             <option key={type.value} value={type.value}>
-              {type.label}
-              {hasSummary(type.value) ? ' ✓' : ''}
+              {getOptionLabel(type)}
             </option>
           ))}
         </select>
@@ -85,11 +102,6 @@ function SummaryPanel({ doc, onChanged }) {
             {getSummaryTypeLabel(currentSummary.summaryType)} ·{' '}
             {new Date(currentSummary.createdAt).toLocaleString('ro-RO')}
           </p>
-          {currentSummary.isOutdated && (
-            <p className="text-hint">
-              Textul a fost corectat după acest rezumat. Apasă „Regenerează”.
-            </p>
-          )}
           <Markdown>{currentSummary.content}</Markdown>
         </div>
       ) : (
