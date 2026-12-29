@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { getDocument, getDownloadUrl } from '../api'
 import StatusBadge from '../components/StatusBadge'
 import SummaryPanel from '../components/SummaryPanel'
+import TextPanel from '../components/TextPanel'
 
 function DocumentPage() {
   const { id } = useParams()
@@ -42,6 +43,8 @@ function DocumentPage() {
               </a>
             )}
           </div>
+
+          <TextPanel doc={doc} />
 
           {doc.originalFilename ? (
             <SummaryPanel doc={doc} onChanged={reload} />

@@ -237,3 +237,25 @@ h2 {
   border: 1px solid #ccc;
   text-align: left;
 }
+
+.text-panel {
+  margin-bottom: 24px;
+  padding: 12px 16px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: white;
+}
+
+.text-panel summary {
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.text-panel p {
+  white-space: pre-line;
+}
+
+.text-hint {
+  font-size: 13px;
+  color: #92400e;
+}

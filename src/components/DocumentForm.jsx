@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { uploadDocument } from '../api'
-
-const IMAGE_EXTENSIONS = /\.(jpe?g|png|webp|heic|heif)$/i
+import { ACCEPTED_FILES, isPhoto } from '../fileTypes'
 
 function DocumentForm({ onCreated }) {
   const [title, setTitle] = useState('')
@@ -37,15 +36,15 @@ function DocumentForm({ onCreated }) {
     }
   }
 
-  const isPhoto = file !== null && IMAGE_EXTENSIONS.test(file.name)
-  const savingText = isPhoto ? 'Se citește poza...' : 'Se încarcă...'
+  const extension = file ? file.name.split('.').pop() : ''
+  const savingText = isPhoto(extension) ? 'Se citește poza...' : 'Se încarcă...'
 
   return (
     <form className="document-form" onSubmit={handleSubmit}>
       <input
         key={fileInputKey}
         type="file"
-        accept=".pdf,.docx,.txt,.jpg,.jpeg,.png,.webp,.heic,.heif"
+        accept={ACCEPTED_FILES}
         onChange={handleFileChange}
         required
       />
