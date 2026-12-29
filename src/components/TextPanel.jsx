@@ -1,13 +1,40 @@
 import { useState } from 'react'
+import { updateDocument } from '../api'
 import { isPhoto } from '../fileTypes'
 import Markdown from './Markdown'
 
-function TextPanel({ doc }) {
+function TextPanel({ doc, onChanged }) {
   const fromPhoto = isPhoto(doc.fileType)
   const [open, setOpen] = useState(fromPhoto)
+  const [editing, setEditing] = useState(false)
+  const [text, setText] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState(null)
 
   if (!doc.extractedText) {
     return null
+  }
+
+  function startEditing() {
+    setText(doc.extractedText)
+    setError(null)
+    setEditing(true)
+  }
+
+  async function handleSave(event) {
+    event.preventDefault()
+    setSaving(true)
+    setError(null)
+
+    try {
+      await updateDocument(doc.id, { extractedText: text })
+      setEditing(false)
+      onChanged()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -24,7 +51,45 @@ function TextPanel({ doc }) {
           AI-ul poate greși. Compară textul cu poza înainte să înveți după el.
         </p>
       )}
-      {open && <Markdown>{doc.extractedText}</Markdown>}
+
+      {editing ? (
+        <form onSubmit={handleSave}>
+          <textarea
+            aria-label="Textul documentului"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            rows={14}
+            disabled={saving}
+          />
+          <p className="text-hint">Formulele stau între $$ și $$.</p>
+          {error && <p className="error">{error}</p>}
+          <div className="text-actions">
+            <button
+              type="submit"
+              className="primary"
+              disabled={saving || !text.trim()}
+            >
+              {saving ? 'Se salvează...' : 'Salvează'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditing(false)}
+              disabled={saving}
+            >
+              Anulează
+            </button>
+          </div>
+        </form>
+      ) : (
+        open && (
+          <>
+            <Markdown>{doc.extractedText}</Markdown>
+            <button type="button" onClick={startEditing}>
+              Corectează textul
+            </button>
+          </>
+        )
+      )}
     </details>
   )
 }

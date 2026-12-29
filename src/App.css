@@ -195,7 +195,8 @@ h2 {
   margin-bottom: 24px;
 }
 
-.summary-panel button {
+.summary-panel button,
+.text-panel button {
   padding: 4px 10px;
   font-size: 13px;
   border: 1px solid #ccc;
@@ -204,13 +205,15 @@ h2 {
   cursor: pointer;
 }
 
-.summary-panel button.primary {
+.summary-panel button.primary,
+.text-panel button.primary {
   background: #4f46e5;
   color: white;
   border: 1px solid #4f46e5;
 }
 
-.summary-panel button:disabled {
+.summary-panel button:disabled,
+.text-panel button:disabled {
   opacity: 0.6;
   cursor: default;
 }
@@ -258,4 +261,21 @@ h2 {
 .text-hint {
   font-size: 13px;
   color: #92400e;
+}
+
+.text-panel textarea {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px 12px;
+  font: inherit;
+  line-height: 1.5;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  resize: vertical;
+}
+
+.text-actions {
+  display: flex;
+  gap: 8px;
 }

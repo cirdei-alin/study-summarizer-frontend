@@ -44,7 +44,7 @@ function DocumentPage() {
             )}
           </div>
 
-          <TextPanel doc={doc} />
+          <TextPanel doc={doc} onChanged={reload} />
 
           {doc.originalFilename ? (
             <SummaryPanel doc={doc} onChanged={reload} />
