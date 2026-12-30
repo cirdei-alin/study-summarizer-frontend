@@ -10,6 +10,7 @@ const ERROR_MESSAGES = {
   'The file is larger than 10 MB': 'Fișierul este mai mare de 10 MB.',
   'The file could not be read':
     'Fișierul nu poate fi citit. Poate este stricat sau are parolă.',
+  'The data is not valid': 'Datele trimise nu sunt valide.',
   'Unknown summary type': 'Tipul de rezumat nu este cunoscut.',
   'No text could be extracted from this document':
     'Nu am găsit text în acest fișier. PDF-urile scanate nu pot fi citite încă.',

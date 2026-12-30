@@ -48,6 +48,7 @@ src/
     TextPanel.jsx            # shows the document text and lets the student correct it
     SummaryPanel.jsx         # choose a summary type, generate it and show it
     Markdown.jsx             # shows Markdown text with tables and formulas
+    PlainText.jsx            # shows the text of a file unchanged, with formulas
     StatusBadge.jsx          # the document status, in Romanian
   App.css, index.css         # styles
 ```

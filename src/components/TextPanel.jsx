@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { updateDocument } from '../api'
 import { isPhoto } from '../fileTypes'
 import Markdown from './Markdown'
+import PlainText from './PlainText'
 
 function TextPanel({ doc, onChanged }) {
   const fromPhoto = isPhoto(doc.fileType)
@@ -83,7 +84,11 @@ function TextPanel({ doc, onChanged }) {
       ) : (
         open && (
           <>
-            <Markdown>{doc.extractedText}</Markdown>
+            {fromPhoto ? (
+              <Markdown>{doc.extractedText}</Markdown>
+            ) : (
+              <PlainText>{doc.extractedText}</PlainText>
+            )}
             <button type="button" onClick={startEditing}>
               Corectează textul
             </button>
