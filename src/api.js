@@ -14,6 +14,8 @@ const ERROR_MESSAGES = {
   'Unknown summary type': 'Tipul de rezumat nu este cunoscut.',
   'No text could be extracted from this document':
     'Nu am găsit text în acest fișier. PDF-urile scanate nu pot fi citite încă.',
+  'This summary is already being generated':
+    'Acest rezumat se face deja. Apare aici când e gata.',
   'The AI service is not available right now':
     'Serviciul AI nu este disponibil acum. Încearcă din nou mai târziu.',
 }

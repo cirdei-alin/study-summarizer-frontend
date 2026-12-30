@@ -1,47 +1,75 @@
 import { useState } from 'react'
 import { summarizeDocument } from '../api'
-import { SUMMARY_TYPES, getSummaryTypeLabel } from '../summaryTypes'
+import { splitCards, splitSections } from '../studyParts'
+import { STEPS, SUMMARY_TYPES, getSummaryTypeLabel } from '../summaryTypes'
+import ExamSheet from './ExamSheet'
+import Flashcards from './Flashcards'
 import Markdown from './Markdown'
+import Sections from './Sections'
+import TypeButton from './TypeButton'
 
 function SummaryPanel({ doc, onChanged }) {
+  // Pagina pornește de la rezumatul care se face acum sau de la primul gata făcut.
   const [summaryType, setSummaryType] = useState(
-    doc.summaries[0]?.summaryType ?? 'concise',
+    () =>
+      doc.generating[0] ??
+      (SUMMARY_TYPES.find((type) => getSummary(type.value)) ?? SUMMARY_TYPES[0]).value,
   )
-  const [summarizing, setSummarizing] = useState(false)
+  const [showAll, setShowAll] = useState(false)
+  const [requested, setRequested] = useState([])
   const [error, setError] = useState(null)
   const [copied, setCopied] = useState(false)
 
-  const currentSummary = doc.summaries.find(
-    (summary) => summary.summaryType === summaryType,
-  )
+  const summary = getSummary(summaryType)
+  const outdatedSummaries = doc.summaries.filter((item) => item.isOutdated)
+  const isExam = summaryType === 'exam_questions'
+  const cards = summary && !isExam && splitCards(summary.content)
+  const sections = summary && !cards && splitSections(summary.content)
+  const summarizing = isSummarizing(summaryType)
 
-  const outdatedSummaries = doc.summaries.filter((summary) => summary.isOutdated)
+  function getSummary(type) {
+    return doc.summaries.find((item) => item.summaryType === type)
+  }
 
-  function getOptionLabel(type) {
-    const summary = doc.summaries.find((item) => item.summaryType === type.value)
-    if (!summary) {
-      return type.label
+  // „requested” ține cererile de pe pagina asta, „generating” vine de la server.
+  function isSummarizing(type) {
+    return requested.includes(type) || doc.generating.includes(type)
+  }
+
+  function getState(type) {
+    if (isSummarizing(type)) {
+      return 'generating'
     }
-    return summary.isOutdated ? `${type.label} (de refăcut)` : `${type.label} ✓`
+    const saved = getSummary(type)
+    if (!saved) {
+      return 'new'
+    }
+    return saved.isOutdated ? 'outdated' : 'ready'
+  }
+
+  function chooseType(type) {
+    setSummaryType(type)
+    setShowAll(false)
+    setError(null)
   }
 
   async function handleSummarize() {
-    setSummarizing(true)
+    setRequested((types) => [...types, summaryType])
     setError(null)
 
     try {
       await summarizeDocument(doc.id, summaryType)
-      onChanged()
     } catch (err) {
-      setError(err.message)
+      setError(`${getSummaryTypeLabel(summaryType)}: ${err.message}`)
     } finally {
-      setSummarizing(false)
+      await onChanged()
+      setRequested((types) => types.filter((type) => type !== summaryType))
     }
   }
 
   async function handleCopy() {
     try {
-      await navigator.clipboard.writeText(currentSummary.content)
+      await navigator.clipboard.writeText(summary.content)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
@@ -49,67 +77,98 @@ function SummaryPanel({ doc, onChanged }) {
     }
   }
 
+  function renderSummary() {
+    // Un rezumat nou sau alt tip pornește din nou de la prima parte.
+    const key = `${summaryType} ${summary.createdAt}`
+
+    if (cards && !showAll) {
+      return <Flashcards key={key} cards={cards} />
+    }
+    if (sections && isExam) {
+      return <ExamSheet sections={sections} />
+    }
+    if (sections && !showAll) {
+      return (
+        <Sections
+          key={key}
+          sections={sections}
+          onFinish={() => chooseType('flashcards')}
+        />
+      )
+    }
+    return <Markdown>{summary.content}</Markdown>
+  }
+
   return (
-    <section className="summary-panel">
-      <h2>Rezumate</h2>
-
-      {outdatedSummaries.length > 0 && (
-        <p className="summary-warning">
-          Ai corectat textul, dar aceste rezumate sunt făcute din textul vechi:{' '}
-          {outdatedSummaries
-            .map((summary) => getSummaryTypeLabel(summary.summaryType))
-            .join(', ')}
-          . Alege-le din listă și apasă „Regenerează”.
-        </p>
-      )}
-
-      <div className="summary-actions">
-        <select
-          value={summaryType}
-          onChange={(event) => setSummaryType(event.target.value)}
-          disabled={summarizing}
-        >
-          {SUMMARY_TYPES.map((type) => (
-            <option key={type.value} value={type.value}>
-              {getOptionLabel(type)}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          className="primary"
-          onClick={handleSummarize}
-          disabled={summarizing}
-        >
-          {summarizing
-            ? 'Se generează...'
-            : currentSummary
-              ? 'Regenerează'
-              : 'Rezumă'}
-        </button>
-        {currentSummary && (
-          <button type="button" onClick={handleCopy} disabled={summarizing}>
-            {copied ? 'Copiat ✓' : 'Copiază'}
-          </button>
-        )}
+    <section>
+      <div className="steps">
+        {STEPS.map((step) => (
+          <div className="step" key={step.name}>
+            <h2>{step.name}</h2>
+            <p>{step.hint}</p>
+            {step.types.map((type) => (
+              <TypeButton
+                key={type.value}
+                label={type.label}
+                state={getState(type.value)}
+                selected={type.value === summaryType}
+                onClick={() => chooseType(type.value)}
+              />
+            ))}
+          </div>
+        ))}
       </div>
 
-      {error && <p className="error">{error}</p>}
-
-      {currentSummary ? (
-        <div className="summary">
-          <p className="summary-type">
-            {getSummaryTypeLabel(currentSummary.summaryType)} ·{' '}
-            {new Date(currentSummary.createdAt).toLocaleString('ro-RO')}
-          </p>
-          <Markdown>{currentSummary.content}</Markdown>
-        </div>
-      ) : (
-        <p className="summary-empty">
-          Nu ai încă „{getSummaryTypeLabel(summaryType)}” pentru acest document.
-          Apasă „Rezumă”.
+      {outdatedSummaries.length > 0 && (
+        <p className="notice">
+          Ai corectat textul. Refă și:{' '}
+          {outdatedSummaries
+            .map((item) => getSummaryTypeLabel(item.summaryType))
+            .join(', ')}
+          .
         </p>
       )}
+
+      {summary && !summarizing && (
+        <div className="panel-tools">
+          <h2>{getSummaryTypeLabel(summaryType)}</h2>
+          {(cards || (sections && !isExam)) && (
+            <button type="button" onClick={() => setShowAll(!showAll)}>
+              {showAll ? 'Arată pe rând' : 'Arată tot'}
+            </button>
+          )}
+          <button type="button" onClick={handleCopy}>
+            {copied ? 'Copiat ✓' : 'Copiază'}
+          </button>
+          <button
+            type="button"
+            className={summary.isOutdated ? 'primary' : ''}
+            onClick={handleSummarize}
+          >
+            Regenerează
+          </button>
+        </div>
+      )}
+
+      <div className="panel">
+        {summarizing ? (
+          <p className="working" role="status">
+            AI-ul citește cursul și scrie. Poate dura până la un minut, timp în care
+            poți ieși din pagină.
+          </p>
+        ) : summary ? (
+          renderSummary()
+        ) : (
+          <div className="empty">
+            <p>Nu ai încă „{getSummaryTypeLabel(summaryType)}” pentru acest curs.</p>
+            <button type="button" className="primary" onClick={handleSummarize}>
+              Fă-l acum
+            </button>
+          </div>
+        )}
+
+        {error && <p className="error">{error}</p>}
+      </div>
     </section>
   )
 }
