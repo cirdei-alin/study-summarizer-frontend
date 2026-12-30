@@ -6,7 +6,8 @@ import PlainText from './PlainText'
 
 function TextPanel({ doc, onChanged }) {
   const fromPhoto = isPhoto(doc.fileType)
-  const [open, setOpen] = useState(fromPhoto)
+  // La o poză nouă, textul e deschis, ca să fie verificat înainte de rezumat.
+  const [open, setOpen] = useState(fromPhoto && doc.summaries.length === 0)
   const [editing, setEditing] = useState(false)
   const [text, setText] = useState('')
   const [saving, setSaving] = useState(false)
@@ -40,7 +41,7 @@ function TextPanel({ doc, onChanged }) {
 
   return (
     <details
-      className="text-panel"
+      className="panel text-panel"
       open={open}
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
@@ -48,7 +49,7 @@ function TextPanel({ doc, onChanged }) {
         {fromPhoto ? 'Textul citit din poză' : 'Textul documentului'}
       </summary>
       {fromPhoto && (
-        <p className="text-hint">
+        <p className="notice">
           AI-ul poate greși. Compară textul cu poza înainte să înveți după el.
         </p>
       )}
@@ -62,9 +63,9 @@ function TextPanel({ doc, onChanged }) {
             rows={14}
             disabled={saving}
           />
-          <p className="text-hint">Formulele stau între $$ și $$.</p>
+          <p>Formulele stau între $$ și $$.</p>
           {error && <p className="error">{error}</p>}
-          <div className="text-actions">
+          <div className="actions">
             <button
               type="submit"
               className="primary"
@@ -89,7 +90,7 @@ function TextPanel({ doc, onChanged }) {
             ) : (
               <PlainText>{doc.extractedText}</PlainText>
             )}
-            <button type="button" onClick={startEditing}>
+            <button type="button" className="link" onClick={startEditing}>
               Corectează textul
             </button>
           </>

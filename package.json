@@ -7,9 +7,11 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+    "test": "node --test",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/nunito-sans": "^6.0.2",
     "katex": "^0.16.47",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -1,240 +1,607 @@
-.container {
-  max-width: 720px;
+.app {
+  max-width: 960px;
   margin: 0 auto;
-  padding: 32px 16px;
+  padding: 16px clamp(16px, 4vw, 32px) 64px;
 }
 
-h1 {
-  margin-bottom: 4px;
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
 }
 
-h2 {
-  font-weight: normal;
-  color: #666;
-  margin-top: 0;
+.top-bar a {
+  font-weight: 800;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+/* Comutatorul de temă: fundalul rotunjit alunecă sub soare sau sub lună. */
+
+.theme-button {
+  position: relative;
+  justify-content: space-around;
+  width: 104px;
+  padding: 0 4px;
+  background: var(--switch);
+  border: none;
+  transition: background-color 0.4s;
+}
+
+.theme-button::before {
+  content: '';
+  position: absolute;
+  inset: 5px auto 5px 5px;
+  width: 47px;
+  background: var(--switch-on);
+  border-radius: 19px;
+  transition:
+    transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.4s;
+}
+
+.theme-button[aria-checked='true']::before {
+  transform: translateX(47px);
+}
+
+.theme-button svg {
+  position: relative;
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 0.4s;
+}
+
+/* Desenul temei care nu e aleasă e mai șters. */
+.theme-button[aria-checked='false'] svg:last-child,
+.theme-button[aria-checked='true'] svg:first-child {
+  opacity: 0.55;
+}
+
+.panel {
+  padding: 24px;
+  background: var(--panel);
+  border-radius: 20px;
 }
 
 .error {
-  color: #c0392b;
+  color: var(--red);
+  overflow-wrap: anywhere;
 }
 
-.document-list {
-  list-style: none;
-  padding: 0;
+.notice {
+  margin: 0 0 16px;
+  padding: 12px 18px;
+  background: var(--step-2);
+  border-radius: 14px;
 }
 
-.document {
+.actions {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* Mesajul de așteptare, cât timp lucrează AI-ul */
+
+.working {
+  margin: 0;
+  text-align: center;
+}
+
+.working::after {
+  content: '';
+  display: block;
+  height: 8px;
+  margin-top: 14px;
+  background: linear-gradient(
+      90deg,
+      var(--accent-soft),
+      var(--accent),
+      var(--accent-soft)
+    )
+    0 0 / 50% 100%;
+  border-radius: 4px;
+  animation: working 2s linear infinite;
+}
+
+@keyframes working {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+/* Lista de cursuri */
+
+.page-title {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  margin-bottom: 8px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-bottom: 28px;
 }
 
-.document-title {
-  flex: 1;
+.page-title > .panel {
+  flex-basis: 100%;
 }
 
-.badge {
-  font-size: 12px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #eee;
+/* Câmpul de fișier e transparent și stă peste buton: merge și cu mouse-ul,
+   și cu tastatura, și dacă tragi un fișier peste el. */
+.file-button {
+  position: relative;
 }
 
-.status-pending {
-  background: #fff3cd;
+.file-button input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
 }
 
-.status-summarized {
-  background: #d4edda;
+.file-button:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .document-form {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 24px;
+  align-items: flex-end;
+  gap: 12px;
 }
 
-.document-form input {
-  flex: 1;
-  min-width: 200px;
-}
-
-.document-form input,
-.document-form select,
-.document-form button {
-  padding: 8px 12px;
-  font-size: 14px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-}
-
-.document-form button {
-  background: #4f46e5;
-  color: white;
-  border: none;
-  cursor: pointer;
-}
-
-.document-form button:disabled {
-  opacity: 0.6;
-  cursor: default;
+.document-form label {
+  flex: 1 1 220px;
+  font-weight: 600;
 }
 
 .document-form .error {
-  width: 100%;
+  flex-basis: 100%;
   margin: 0;
 }
 
-.document {
-  flex-wrap: wrap;
+.document-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.document button {
-  padding: 4px 10px;
-  font-size: 13px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  background: white;
+.document {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.document h2 {
+  font-size: 20px;
+}
+
+.document h2 a {
+  text-decoration: none;
+}
+
+.document p {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  color: var(--ink-light);
+}
+
+.document-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.menu {
+  position: relative;
+}
+
+.menu summary {
+  width: 48px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 48px;
+  text-align: center;
+  list-style: none;
+  border-radius: 24px;
   cursor: pointer;
 }
 
-.document button:disabled {
-  opacity: 0.6;
-  cursor: default;
+.menu summary::-webkit-details-marker {
+  display: none;
 }
 
-.document button.primary {
-  background: #4f46e5;
-  color: white;
-  border-color: #4f46e5;
-}
-
-.document button.danger {
-  color: #c0392b;
-  border-color: #e6b0aa;
-}
-
-.edit-form {
+.menu > div {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  z-index: 1;
   display: flex;
-  gap: 8px;
-  flex: 1;
+  flex-direction: column;
+  padding: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
 }
 
-.edit-form input {
-  flex: 1;
-  padding: 4px 8px;
-  font-size: 14px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
+.menu .link {
+  justify-content: flex-start;
+  white-space: nowrap;
 }
 
-.document .error {
-  width: 100%;
-  margin: 4px 0 0;
-  font-size: 13px;
+.tag {
+  padding: 1px 12px;
+  font-size: 15px;
+  font-weight: 700;
+  background: var(--code);
+  border-radius: 14px;
 }
 
-.button-link {
-  padding: 4px 10px;
-  font-size: 13px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  background: white;
-  color: inherit;
-  text-decoration: none;
+.tag-photo,
+.tag-pdf {
+  background: var(--step-2);
 }
 
-.summary-actions {
-  display: flex;
-  gap: 8px;
-  width: 100%;
+.tag-docx {
+  background: var(--step-1);
 }
 
-.summary-actions select {
-  padding: 4px 8px;
-  font-size: 13px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-}
-
-.summary {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 12px 16px;
-  background: #f7f7fb;
-  border-radius: 6px;
-  line-height: 1.5;
-}
-
-.summary-type {
-  margin: 0 0 8px;
-  font-size: 12px;
-  font-weight: bold;
-  text-transform: uppercase;
-  color: #4f46e5;
-}
-
-.document-title {
-  color: inherit;
-  text-decoration: none;
-}
-
-.document-title:hover {
-  text-decoration: underline;
-}
+/* Pagina unui curs */
 
 .document-meta {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 8px 0 24px;
+  font-size: 16px;
+  color: var(--ink-light);
+}
+
+.document-meta .tag {
+  color: var(--ink);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.step {
+  padding: 14px 16px 16px;
+  background: var(--step-1);
+  border-radius: 18px;
+}
+
+.step:nth-child(2) {
+  background: var(--step-2);
+}
+
+.step:nth-child(3) {
+  background: var(--step-3);
+}
+
+.step h2 {
+  font-size: 19px;
+}
+
+.step p {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+/* Un rezumat gata făcut are butonul plin; unul nefăcut e transparent pe jumătate. */
+
+.type-button {
+  position: relative;
+  gap: 6px;
+  min-height: 44px;
+  margin: 0 4px 6px 0;
+  padding: 0 12px;
+  overflow: hidden;
+  font-size: 16px;
+  background: var(--panel);
+  border-color: transparent;
+}
+
+.type-button.new {
+  font-weight: 500;
+  background: color-mix(in srgb, var(--panel) 45%, transparent);
+}
+
+.type-button[aria-pressed='true'] {
+  color: var(--panel);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.badge {
+  margin-right: -6px;
+  animation: pop 0.4s ease-out;
+}
+
+svg.badge {
+  width: 22px;
+  fill: none;
+  stroke: var(--on-learn);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  background: var(--learn);
+  border-radius: 50%;
+}
+
+span.badge {
+  padding: 0 10px;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--step-2);
+  border-radius: 12px;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.2);
+  }
+}
+
+/* Cât se generează: un cerc care se învârte și o lumină care trece peste buton. */
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--accent-soft);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.type-button.generating::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, var(--accent), transparent 70%);
+  opacity: 0.3;
+  animation: sweep 1.6s ease-in-out infinite;
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.empty {
+  text-align: center;
+}
+
+.panel-tools {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 24px;
-}
-
-.summary-panel button,
-.text-panel button {
-  padding: 4px 10px;
-  font-size: 13px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  background: white;
-  cursor: pointer;
-}
-
-.summary-panel button.primary,
-.text-panel button.primary {
-  background: #4f46e5;
-  color: white;
-  border: 1px solid #4f46e5;
-}
-
-.summary-panel button:disabled,
-.text-panel button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.summary-panel .summary-actions {
   margin-bottom: 12px;
 }
 
-.summary-warning {
-  padding: 8px 12px;
-  border-radius: 6px;
-  background: #fff3cd;
-  color: #7a4b00;
+.panel-tools h2 {
+  flex: 1;
+  font-size: 22px;
 }
 
-.summary-empty {
-  color: #666;
+.panel-tools button {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 16px;
 }
+
+.panel-tools button:not(.primary) {
+  background: var(--panel);
+  border-color: var(--ink-light);
+}
+
+.progress {
+  max-width: 680px;
+  margin: 0 auto 20px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-light);
+}
+
+.progress progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin-bottom: 6px;
+  accent-color: var(--accent);
+}
+
+/* Cele două fețe ale cardului stau una peste alta, iar cardul se rotește. */
+
+.flashcard {
+  display: grid;
+  max-width: 680px;
+  margin: 0 auto;
+  transform: perspective(1400px) rotateY(0deg);
+  transform-style: preserve-3d;
+  transition: transform 0.6s;
+}
+
+.flashcard.flipped {
+  transform: perspective(1400px) rotateY(180deg);
+}
+
+.flashcard-face {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 260px;
+  padding: 24px;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  background: var(--step-3);
+  border-radius: 18px;
+  backface-visibility: hidden;
+}
+
+.flashcard-back {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.6;
+  background: var(--step-1);
+  transform: rotateY(180deg);
+}
+
+/* Întrebarea rămâne mică deasupra răspunsului. */
+.flashcard-back .markdown:first-child {
+  font-size: 16px;
+}
+
+/* Fișa de examen */
+
+.exam-sheet {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.exam-sheet > p {
+  margin: 0 0 20px;
+  font-size: 16px;
+  color: var(--ink-light);
+}
+
+.exam-sheet section + section {
+  margin-top: 36px;
+}
+
+.exam-sheet .markdown {
+  max-width: none;
+}
+
+.exam-sheet .markdown h2 {
+  padding: 8px 18px;
+  font-size: 21px;
+  background: var(--step-3);
+  border-radius: 14px;
+}
+
+.exam-sheet section:nth-of-type(2) h2 {
+  background: var(--step-1);
+}
+
+.exam-sheet section:nth-of-type(3) h2 {
+  background: var(--step-2);
+}
+
+.exam-sheet .markdown h3 {
+  margin-top: 24px;
+  padding: 0 18px;
+}
+
+.panel .actions {
+  max-width: 680px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.text-panel {
+  margin-top: 20px;
+}
+
+.text-panel summary {
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.text-panel .notice {
+  margin-top: 16px;
+}
+
+.text-panel .markdown p {
+  white-space: pre-line;
+}
+
+.plain-text {
+  margin: 12px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Textul scris de AI: rânduri scurte, ca să fie ușor de citit */
 
 .markdown {
+  max-width: 680px;
+  margin: 0 auto;
   overflow-x: auto;
+  overflow-wrap: anywhere;
+}
+
+.markdown h1,
+.markdown h2 {
+  margin: 8px 0 12px;
+  font-size: 25px;
+}
+
+.markdown h3,
+.markdown h4 {
+  margin: 20px 0 8px;
+  font-size: 20px;
+}
+
+.markdown li {
+  margin: 6px 0;
+}
+
+.markdown code {
+  padding: 2px 6px;
+  font-size: 0.9em;
+  background: var(--code);
+  border-radius: 6px;
+}
+
+.markdown pre {
+  padding: 16px 18px;
+  overflow-x: auto;
+  background: var(--code);
+  border-radius: 14px;
+}
+
+.markdown pre code {
+  padding: 0;
+  background: none;
 }
 
 .markdown table {
@@ -243,53 +610,53 @@ h2 {
 
 .markdown th,
 .markdown td {
-  padding: 6px 12px;
-  border: 1px solid #ccc;
-  text-align: left;
-}
-
-.text-panel {
-  margin-bottom: 24px;
-  padding: 12px 16px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  background: white;
-}
-
-.text-panel summary {
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.text-panel p {
-  white-space: pre-line;
-}
-
-.plain-text {
-  margin: 12px 0;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.text-hint {
-  font-size: 13px;
-  color: #92400e;
-}
-
-.text-panel textarea {
-  box-sizing: border-box;
-  width: 100%;
-  margin-top: 12px;
   padding: 8px 12px;
-  font: inherit;
-  line-height: 1.5;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  resize: vertical;
+  text-align: left;
+  border: 1px solid var(--line);
 }
 
-.text-actions {
-  display: flex;
-  gap: 8px;
+@media (max-width: 600px) {
+  .panel-tools h2 {
+    flex-basis: 100%;
+  }
+
+  .panel-tools button {
+    padding: 0 14px;
+  }
+
+  .panel {
+    padding: 18px;
+  }
+
+  .steps {
+    gap: 8px;
+  }
+
+  .step {
+    padding: 10px 14px 6px;
+  }
+
+  .step h2 {
+    margin-bottom: 6px;
+  }
+
+  .step p {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge,
+  .spinner,
+  .working::after,
+  .type-button.generating::after {
+    animation: none;
+  }
+
+  .flashcard,
+  .theme-button,
+  .theme-button::before,
+  .theme-button svg {
+    transition: none;
+  }
 }

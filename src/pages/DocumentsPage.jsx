@@ -24,19 +24,25 @@ function DocumentsPage() {
   }
 
   return (
-    <main className="container">
-      <h1>The Study Summarizer</h1>
-      <h2>Documentele mele</h2>
+    <>
+      <div className="page-title">
+        <h1>Ce înveți azi?</h1>
+        {!loading && !error && <DocumentForm onCreated={reload} />}
+      </div>
 
-      <DocumentForm onCreated={reload} />
       {loading && <p>Se încarcă...</p>}
 
       {error && (
-        <p className="error">Nu am putut încărca documentele: {error}</p>
+        <>
+          <p className="error">Nu am putut încărca documentele: {error}</p>
+          <button type="button" onClick={reload}>
+            Încearcă din nou
+          </button>
+        </>
       )}
 
       {!loading && !error && documents.length === 0 && (
-        <p>Nu ai niciun document încă.</p>
+        <p>Nu ai niciun curs încă. Adaugă primul, chiar și o poză cu notițele tale.</p>
       )}
 
       <ul className="document-list">
@@ -44,7 +50,7 @@ function DocumentsPage() {
           <DocumentItem key={doc.id} doc={doc} onChanged={reload} />
         ))}
       </ul>
-    </main>
+    </>
   )
 }
 

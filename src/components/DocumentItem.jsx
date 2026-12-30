@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { deleteDocument, getDownloadUrl, updateDocument } from '../api'
-import StatusBadge from './StatusBadge'
+import { formatDate } from '../dates'
+import FileTag from './FileTag'
 
 function DocumentItem({ doc, onChanged }) {
   const [editing, setEditing] = useState(false)
@@ -54,46 +55,75 @@ function DocumentItem({ doc, onChanged }) {
   }
 
   return (
-    <li className="document">
+    <li className="panel document">
       {editing ? (
-        <form className="edit-form" onSubmit={handleSave}>
-          <input
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            required
-            maxLength={255}
-            autoFocus
-          />
+        <form className="document-form" onSubmit={handleSave}>
+          <label>
+            Titlul nou
+            <input
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              required
+              maxLength={255}
+              autoFocus
+            />
+          </label>
           <button type="submit" className="primary" disabled={busy}>
             Salvează
           </button>
           <button type="button" onClick={cancelEditing} disabled={busy}>
-            Anulează
+            Renunță
           </button>
         </form>
       ) : (
         <>
-          <Link className="document-title" to={`/documents/${doc.id}`}>
-            {doc.title}
-          </Link>
-          <span className="badge">{doc.fileType}</span>
-          <StatusBadge status={doc.status} />
-          {doc.originalFilename && (
-            <a className="button-link" href={getDownloadUrl(doc.id)}>
-              Descarcă
-            </a>
-          )}
-          <button type="button" onClick={startEditing} disabled={busy}>
-            Editează
-          </button>
-          <button
-            type="button"
-            className="danger"
-            onClick={handleDelete}
-            disabled={busy}
-          >
-            Șterge
-          </button>
+          <FileTag fileType={doc.fileType} />
+          <h2>
+            <Link to={`/documents/${doc.id}`}>{doc.title}</Link>
+          </h2>
+          <p>
+            {formatDate(doc.uploadDate)},{' '}
+            {doc.status === 'summarized' ? 'are rezumate' : 'fără rezumat'}
+          </p>
+          <div className="document-actions">
+            {doc.status === 'summarized' ? (
+              <Link className="button learn" to={`/documents/${doc.id}`}>
+                Învață →
+              </Link>
+            ) : (
+              <Link className="button" to={`/documents/${doc.id}`}>
+                + Începe
+              </Link>
+            )}
+
+            {/* Meniurile au același nume, deci browserul ține deschis doar unul. */}
+            <details className="menu" name="document-menu">
+              <summary aria-label={`Opțiuni pentru ${doc.title}`}>···</summary>
+              <div>
+                {doc.originalFilename && (
+                  <a className="button link" href={getDownloadUrl(doc.id)}>
+                    Descarcă
+                  </a>
+                )}
+                <button
+                  type="button"
+                  className="link"
+                  onClick={startEditing}
+                  disabled={busy}
+                >
+                  Schimbă titlul
+                </button>
+                <button
+                  type="button"
+                  className="link danger"
+                  onClick={handleDelete}
+                  disabled={busy}
+                >
+                  Șterge
+                </button>
+              </div>
+            </details>
+          </div>
         </>
       )}
 
